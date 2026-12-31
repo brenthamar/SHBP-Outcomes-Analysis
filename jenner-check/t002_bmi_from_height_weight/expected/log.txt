@@ -1,0 +1,125 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          libname SHBP2 '.';
+NOTE: Libref SHBP2 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_d8166e9910a7431b97a164542056ca6b
+4
+5          data SHBP2.Shbp_lab_14_18;
+6           length GUID $8 CustomerId $4 MemberUniqueId $8 TestName $10 TestResultValue $8 UnitOfMeasure $8 DateOfService $12;
+7           infile datalines dsd;
+8           input GUID $ CustomerId $ MemberUniqueId $ TestName $ TestResultValue $ UnitOfMeasure $ DateOfService $;
+9           datalines;
+58         ;
+59         run;
+
+NOTE: The data set SHBP2.SHBP_LAB_14_18 has 48 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+60
+61
+62         *BMI RISK MEASURE;
+63
+64         *714,996 RECORDS - HEIGHT AND WEIGHT;
+65         proc sql;
+66         create table SHBP_HT_WT_records as
+67         select distinct GUID, CustomerId, MemberUniqueId, TestName, TestResultValue, UnitOfMeasure,
+68                input(DateOfService, anydtdte24.) as DOS format=mmddyy10.,
+69         	   year(calculated DOS) as year
+70         from SHBP2.Shbp_lab_14_18
+71         where TestName = 'HEIGHT'
+72         or TestName = 'WEIGHT'
+73         order by calculated DOS
+74         ;
+NOTE: Table WORK.SHBP_HT_WT_RECORDS created, with 48 rows and 8 columns.
+75         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+76
+77
+78
+79
+80         Data SHBP_HT_WT_records2 (keep=GUID DOS TestName TestResultValue year);
+81         set SHBP_HT_WT_records;
+82         run;
+
+NOTE: There were 48 observations read from the data set WORK.SHBP_HT_WT_RECORDS.
+NOTE: The data set WORK.SHBP_HT_WT_RECORDS2 has 48 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+83
+84         *RECORD COUNT, 714,996 TO 713,521;
+85         proc sort nodupkey data=SHBP_HT_WT_records2 out=SHBP_HT_WT_records2_dedup;
+86         by GUID DOS TestName;
+87         run;
+NOTE: There were 48 observations read from the data set WORK.SHBP_HT_WT_RECORDS2.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.SHBP_HT_WT_RECORDS2_DEDUP has 48 observations and 5 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+88
+89
+90
+91         *TRANSPOSE TABLE TO GET DATA INTO PROPER FORMAT;
+92         proc transpose data=SHBP_HT_WT_records2_dedup out=SHBP_HT_WT_records2_dedup_trans;
+93         by GUID DOS year;
+94         id TestName;
+95         var TestResultValue;
+96         run;
+NOTE: The data set WORK.SHBP_HT_WT_RECORDS2_DEDUP_TRANS has 24 observations and 6 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+97
+98
+99
+100        *PRODUCE BMI VALUE USING EQUATION;
+101        Data SHBP_BMI;
+102        set SHBP_HT_WT_records2_dedup_trans (drop = _name_);
+103
+104        BMI = (weight/(height*height))*703;
+105
+106        BMI2 = round(BMI,.1);
+107
+108        format BMI 4.1;
+109
+110        run;
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      104:8   104:16   104:23
+
+NOTE: There were 24 observations read from the data set WORK.SHBP_HT_WT_RECORDS2_DEDUP_TRANS.
+NOTE: The data set WORK.SHBP_BMI has 24 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+111
+112        ****************************************************************;
+113        *GET FIRST AND LAST SYSTOLIC TOTAL CHOLESTEROL READINGS;
+114
+115        proc sort data=SHBP_BMI;
+116        by GUID DOS;
+117        run;
+NOTE: There were 24 observations read from the data set WORK.SHBP_BMI.
+NOTE: The data set WORK.SHBP_BMI has 24 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

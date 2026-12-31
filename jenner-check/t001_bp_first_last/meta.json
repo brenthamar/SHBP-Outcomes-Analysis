@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_bp_first_last",
+  "source_file": "11- Blood Pressure Health Risk Coding.sas",
+  "source_blob_sha": "a90f1c468f118fa26696d3459820aa76fcdb7db0",
+  "source_commit": "8f706a2fabec7f8456f8f186a1fe623e75b3b6e8",
+  "notes": "Leading section of the script, unmodified; input tables mocked in autoexec.sas with a few inline rows."
+}

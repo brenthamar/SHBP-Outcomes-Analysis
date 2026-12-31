@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-31T07:26:49.957333Z",
+  "_captured_run_id": "r_59908dca6b2143f491062e47fbea3d37",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: PROCEDURE FREQ used (Total process time):",
+    "NOTE: The data set WORK.PERCEPT_REALAGE_RECODE1 has 12 observations and 8 variables.",
+    "NOTE: The data set WORK.PERCEPT_REALAGE_RECODE2 has 12 observations and 8 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

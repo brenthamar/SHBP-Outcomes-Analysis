@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-31T07:26:49.911422Z",
+  "_captured_run_id": "r_d8166e9910a7431b97a164542056ca6b",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.SHBP_HT_WT_RECORDS2 has 48 observations and 5 variables.",
+    "NOTE: The data set WORK.SHBP_HT_WT_RECORDS2_DEDUP has 48 observations and 5 variables.",
+    "NOTE: The data set WORK.SHBP_HT_WT_RECORDS2_DEDUP_TRANS has 24 observations and 6 variables.",
+    "NOTE: The data set WORK.SHBP_BMI has 24 observations and 7 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

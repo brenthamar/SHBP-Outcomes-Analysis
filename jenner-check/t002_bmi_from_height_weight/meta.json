@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_bmi_from_height_weight",
+  "source_file": "14b - Modified BMI Health Risk Coding.sas",
+  "source_blob_sha": "3d435bcf65354577293b4a883887d837c0b5d888",
+  "source_commit": "8f706a2fabec7f8456f8f186a1fe623e75b3b6e8",
+  "notes": "Leading section of the script, unmodified; input tables mocked in autoexec.sas with a few inline rows."
+}

@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-31T07:26:49.865198Z",
+  "_captured_run_id": "r_af1cc33eaf1248348bed011aeaa66a25",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.SYSTOLIC1 has 25 observations and 8 variables.",
+    "NOTE: The data set WORK.SYSTOLIC_FIRST has 9 observations and 8 variables.",
+    "NOTE: The data set WORK.SYSTOLIC_LAST has 9 observations and 8 variables.",
+    "NOTE: The data set WORK.DIASTOLIC1 has 25 observations and 8 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

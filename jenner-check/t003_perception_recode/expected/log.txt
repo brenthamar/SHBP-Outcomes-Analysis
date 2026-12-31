@@ -1,0 +1,214 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          libname SHBP2 '.';
+NOTE: Libref SHBP2 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_59908dca6b2143f491062e47fbea3d37
+4
+5          data SHBP2.Shbp_realage;
+6           length customer $4 guid $8 fact_id 8 fact_value $12 valid_from_date $12 valid_to_date $12;
+7           infile datalines dsd;
+8           input customer $ guid $ fact_id fact_value $ valid_from_date $ valid_to_date $;
+9           datalines;
+23         ;
+24         run;
+
+NOTE: The data set SHBP2.SHBP_REALAGE has 13 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+25
+26         data SHBP2.WBA_Guid_workaround_2;
+27          length guid $8 asmnt_question_id 8 response_text $12 response_date $12;
+28          infile datalines dsd;
+29          input guid $ asmnt_question_id response_text $ response_date $;
+30          datalines;
+37         ;
+38         run;
+
+NOTE: The data set SHBP2.WBA_GUID_WORKAROUND_2 has 6 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+39
+40
+41         *SMOKING RISK MEASURE CODING;
+42
+43
+44         *PULL 'PERCEPTI0N OF HEALTH' RISK RECORDS FROM REALAGE AND THE WBA;
+45
+46         *RealAge; *130,315 RECORDS;
+47         proc sql;
+48         create table PERCEPT_RealAge as
+49         select customer, guid, fact_id, fact_value,
+50                valid_from_date, valid_to_date,
+51                input(valid_from_date, anydtdte24.) as from_date format=mmddyy10.,
+52         	   year(calculated from_date) as year
+53         from SHBP2.Shbp_realage
+54         where fact_id = 20508
+55         order by guid, from_date
+56         ;
+NOTE: Table WORK.PERCEPT_REALAGE created, with 12 rows and 8 columns.
+57         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+58
+59
+60         *THIS PRODUCES COUNT, AND ALSO FORMATS DATE CORRECTLY, AND PRODUCES A 'YEAR' VARIABLE;
+61         *WBA; *482,431 RECORDS;
+62         proc sql;
+63         create table PERCEPT_WBA as
+64         select guid, asmnt_question_id, response_text, response_date,
+65                input(response_date, anydtdte24.) as response_date2 format=mmddyy10.,
+66         	   year(calculated response_date2) as year
+67         from SHBP2.WBA_Guid_workaround_2
+68         where asmnt_question_id = 6844297340
+69         ;
+NOTE: Table WORK.PERCEPT_WBA created, with 5 rows and 6 columns.
+70         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+71
+72         *******************************************************************************************;
+73
+74         *GET DISTINCT FACT_VALUES AND RESPONSE_TEXTS FROM THE 2 DIFFERENT TABLES;
+75         *RECODE NEEDED VARIABLE NAMES AND RESPONSES, SO THAT TABLES CAN BE MERGED TOGETHER;
+76
+77         proc sql;
+78         create table percept_RealAge_reponses as
+79         select distinct fact_value
+80         from PERCEPT_RealAge;
+NOTE: Table WORK.PERCEPT_REALAGE_REPONSES created, with 5 rows and 1 columns.
+81         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+82
+83
+84         proc sql;
+85         create table percept_WBA_reponses as
+86         select distinct response_text
+87         from PERCEPT_WBA;
+NOTE: Table WORK.PERCEPT_WBA_REPONSES created, with 5 rows and 1 columns.
+88         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+89
+90         proc freq data=PERCEPT_RealAge;
+91         table fact_value;
+92         title 'Realage Responses for PERCEPTION OF HEALTH';
+93         quit;
+NOTE: There were 12 observations read from the data set WORK.PERCEPT_REALAGE.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+94
+95         proc freq data=PERCEPT_WBA;
+96         table response_text;
+97         title 'WBA Responses for PERCEPTION OF HEALTH';
+98         quit;
+NOTE: There were 5 observations read from the data set WORK.PERCEPT_WBA.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+99
+100        /* RealAge: fact_values
+101
+102        excellent
+103        fair
+104        good
+105        poor
+106        veryGood
+107
+108
+109        WBA: Response Texts
+110        Excellent
+111        Fair
+112        Good
+113        Poor
+114        Very Good
+115
+116        */
+117
+118
+119        Data PERCEPT_RealAge_recode1;
+120        set PERCEPT_RealAge;
+121        if fact_value = 'excellent' then fact_value = 'Excellent';
+122        if fact_value = 'veryGood' then fact_value = 'Very Good';
+123        if fact_value = 'good ' then fact_value = 'Good';
+124        if fact_value = 'fair' then fact_value = 'Fair';
+125        if fact_value = 'poor' then fact_value = 'Poor';
+126        run;
+
+NOTE: There were 12 observations read from the data set WORK.PERCEPT_REALAGE.
+NOTE: The data set WORK.PERCEPT_REALAGE_RECODE1 has 12 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+127
+128
+129        proc freq data=PERCEPT_RealAge_recode1;
+130        table fact_value;
+131        run;
+NOTE: There were 12 observations read from the data set WORK.PERCEPT_REALAGE_RECODE1.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+132
+133        proc freq data=PERCEPT_WBA;
+134        table response_text;
+135        run;
+NOTE: There were 5 observations read from the data set WORK.PERCEPT_WBA.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+136
+137
+138        Data PERCEPT_RealAge_recode2 (rename =  (fact_id=asmnt_question_id fact_value=response_text from_date=response_date2)) ;
+139        set PERCEPT_RealAge_recode1;
+140        run;
+
+NOTE: There were 12 observations read from the data set WORK.PERCEPT_REALAGE_RECODE1.
+NOTE: The data set WORK.PERCEPT_REALAGE_RECODE2 has 12 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+141
+142        proc freq data=PERCEPT_RealAge_recode2;
+143        table year;
+144        run;
+NOTE: There were 12 observations read from the data set WORK.PERCEPT_REALAGE_RECODE2.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+145

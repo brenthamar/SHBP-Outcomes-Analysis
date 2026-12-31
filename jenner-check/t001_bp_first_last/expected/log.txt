@@ -1,0 +1,250 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          libname SHBP2 '.';
+NOTE: Libref SHBP2 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_af1cc33eaf1248348bed011aeaa66a25
+4
+5          data SHBP2.Shbp_lab_14_18;
+6           length GUID 8 CustomerId $4 MemberUniqueId $8 TestName $10 TestResultValue $8 UnitOfMeasure $8 DateOfService $12;
+7           infile datalines dsd;
+8           input GUID CustomerId $ MemberUniqueId $ TestName $ TestResultValue $ UnitOfMeasure $ DateOfService $;
+9           datalines;
+60         ;
+61         run;
+
+NOTE: The data set SHBP2.SHBP_LAB_14_18 has 50 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+62
+63         *BLOOD PRESSURE RISK MEASURE;
+64
+65         *714,884 RECORDS PULLED - SYSTOLIC OR DIASTOLIC BP;
+66         proc sql;
+67         create table SHBP_BP_records as
+68         select distinct GUID, CustomerId, MemberUniqueId, TestName, TestResultValue, UnitOfMeasure,
+69                input(DateOfService, anydtdte24.) as DOS format=mmddyy10.,
+70         	   year(calculated DOS) as year
+71         from SHBP2.Shbp_lab_14_18
+72         where TestName = 'BPDIA'
+73         or TestName = 'BPSYS'
+74         order by calculated DOS
+75         ;
+NOTE: Table WORK.SHBP_BP_RECORDS created, with 50 rows and 8 columns.
+76         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+77
+78         ****************************************************************;
+79         *GET FIRST AND LAST SYSTOLIC BP READINGS;
+80         Data systolic1;
+81         set SHBP_BP_records;
+82
+83         if TestName = 'BPSYS';
+84
+85         proc sort data=systolic1;
+
+NOTE: There were 50 observations read from the data set WORK.SHBP_BP_RECORDS.
+NOTE: The data set WORK.SYSTOLIC1 has 25 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+86         by GUID DOS;
+87         run;
+NOTE: There were 25 observations read from the data set WORK.SYSTOLIC1.
+NOTE: The data set WORK.SYSTOLIC1 has 25 observations and 8 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+88
+89         *154,511 RECORDS;
+90         Data systolic_first;
+91         set systolic1;
+92         by guid;
+93         if first.guid;
+94         run;
+
+NOTE: There were 25 observations read from the data set WORK.SYSTOLIC1.
+NOTE: The data set WORK.SYSTOLIC_FIRST has 9 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+95
+96         *154,511 RECORDS;
+97         Data systolic_last;
+98         set systolic1;
+99         by guid;
+100        if last.guid;
+101        run;
+
+NOTE: There were 25 observations read from the data set WORK.SYSTOLIC1.
+NOTE: The data set WORK.SYSTOLIC_LAST has 9 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+102
+103        *98,405 RECORDS;
+104        proc sql;
+105        create table SYSTOLIC_first_last as
+106        select 	a.guid,
+107        		a.TestName,
+108        		a.DOS as Date_First,
+109        		a.Year as Year_First,
+110        		input(a.TestResultValue, 5.) as Sys_First,
+111        		0 as Risk_First,
+112        		b.DOS as Date_Last,
+113        		b.Year as Year_Last,
+114        		input(b.TestResultValue, 5.) as Sys_Last,
+115        		0 as Risk_Last
+116        from systolic_first a inner join systolic_last b
+117        on a.guid = b.guid
+118        where a.DOS <> b.DOS;
+NOTE: Table WORK.SYSTOLIC_FIRST_LAST created, with 8 rows and 10 columns.
+119        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+120
+121
+122        *****************************************************************;
+123        *GET FIRST AND LAST DIASTOLIC BP READINGS;
+124
+125        Data diastolic1;
+126        set SHBP_BP_records;
+127
+128        if TestName = 'BPDIA';
+129
+130        proc sort data=diastolic1;
+
+NOTE: There were 50 observations read from the data set WORK.SHBP_BP_RECORDS.
+NOTE: The data set WORK.DIASTOLIC1 has 25 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+131        by GUID DOS;
+132        run;
+NOTE: There were 25 observations read from the data set WORK.DIASTOLIC1.
+NOTE: The data set WORK.DIASTOLIC1 has 25 observations and 8 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+133
+134        *154,504 RECORDS;
+135        Data diastolic_first;
+136        set diastolic1;
+137        by guid;
+138        if first.guid;
+139        run;
+
+NOTE: There were 25 observations read from the data set WORK.DIASTOLIC1.
+NOTE: The data set WORK.DIASTOLIC_FIRST has 9 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+140
+141        *154,504 RECORDS;
+142        Data diastolic_last;
+143        set diastolic1;
+144        by guid;
+145        if last.guid;
+146        run;
+
+NOTE: There were 25 observations read from the data set WORK.DIASTOLIC1.
+NOTE: The data set WORK.DIASTOLIC_LAST has 9 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+147
+148        *98,415 RECORDS;
+149        proc sql;
+150        create table DIASTOLIC_first_last as
+151        select 	a.guid, a.guid*1 as Guid_num,
+152        		a.TestName,
+153        		a.DOS as Date_First,
+154        		a.Year as Year_First,
+155        		input(a.TestResultValue, 5.)as Dias_First,
+156        		0 as Risk_First,
+157        		b.DOS as Date_Last,
+158        		b.Year as Year_Last,
+159        		input(b.TestResultValue, 5.) as Dias_Last,
+160        		0 as Risk_Last
+161        from diastolic_first a inner join diastolic_last b
+162        on a.guid = b.guid
+163        where a.DOS <> b.DOS;
+NOTE: Table WORK.DIASTOLIC_FIRST_LAST created, with 8 rows and 11 columns.
+164        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+165
+166        *****************************************************************;
+167        *BRING SYSTOLIC AND DIASTOLIC READINGS TOGETHER;
+168
+169        *97,761 RECORDS;
+170        proc sql;
+171        create table bp_summary1 as
+172        select a.Guid, a.date_first, a.Year_first, a.Sys_first, b.Dias_first, a.Risk_First,
+173                       a.date_last, a.Year_last, a.Sys_last, b.Dias_last, a.Risk_Last
+174        from SYSTOLIC_first_last a, DIASTOLIC_first_last b
+175        where a.Guid = b.Guid
+176        and a.Date_First = b.Date_First
+177        and a.Date_Last = b.Date_Last
+178        and a.year_first <> a.year_last
+179        ;
+NOTE: Table WORK.BP_SUMMARY1 created, with 8 rows and 11 columns.
+180        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+181
+182
+183        proc sql;
+184        select count(distinct guid) as member_count
+185        from bp_summary1
+186        ;
+187        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+188
+189        *RECORDS ARE FROM 2014 TO 2018, SO NO RECORDS IN 2019 THAT HAVE TO BE DELETED;
+190        proc freq data=bp_summary1;
+191        table Year_first Year_last;
+192        run;
+NOTE: There were 8 observations read from the data set WORK.BP_SUMMARY1.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
