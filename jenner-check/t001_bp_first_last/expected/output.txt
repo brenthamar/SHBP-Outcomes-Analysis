@@ -1,0 +1,18 @@
+                                                   The Jenner System             07:26 Thursday, December 31, 2026     1
+
+member_count
+------------
+           8
+                                                   The Jenner System             07:26 Thursday, December 31, 2026     2
+
+                                                   The FREQ Procedure
+
+                                                                   Cumulative    Cumulative
+                            Year_First    Frequency     Percent     Frequency      Percent
+                            ---------------------------------------------------------------
+                                  2015           8      100.00             8       100.00
+
+                                                                   Cumulative    Cumulative
+                             Year_Last    Frequency     Percent     Frequency      Percent
+                             --------------------------------------------------------------
+                                  2018           8      100.00             8       100.00
